@@ -34,6 +34,14 @@ export default function Signup() {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const internationalPhone = (value) => {
+    const raw = String(value || "").trim();
+    if (!/^\+?[\d\s().-]+$/.test(raw)) return "";
+    const digits = raw.replace(/\D/g, "");
+    if (digits.length < 8 || digits.length > 15) return "";
+    return raw.startsWith("+") ? `+${digits}` : digits;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -46,12 +54,19 @@ export default function Signup() {
       return;
     }
 
+    const phone = internationalPhone(form.phone);
+    if (!phone) {
+      setError("Enter a valid phone number with country code, such as +1 202 555 0123");
+      setLoading(false);
+      return;
+    }
+
     try {
       console.log('Making POST request to:', registerUrl);
       console.log('Payload:', {
         name: form.name,
         nickname: form.nickName,
-        phone: form.phone,
+        phone,
         email: form.email,
         password: form.password,
         referralCode: form.referralCode,
@@ -63,20 +78,12 @@ export default function Signup() {
         body: JSON.stringify({
           name: form.name,
           nickname: form.nickName,
-          phone: form.phone,
+          phone,
           email: form.email,
           password: form.password,
           referralCode: form.referralCode,
         })
       });
-
-      const phoneRegex = /^[6-9]\d{9}$/;
-
-      if (!phoneRegex.test(form.phone)) {
-        setError("Please enter a valid Indian mobile number");
-        setLoading(false);
-        return;
-      }
 
       let data = {};
       try {
@@ -201,11 +208,12 @@ export default function Signup() {
                 <input
                   type="tel"
                   name="phone"
-                  placeholder="Enter your phone number"
+                  placeholder="+1 202 555 0123"
                   value={form.phone}
                   onChange={handleChange}
-                  pattern="[6-9]{1}[0-9]{9}"
-                  maxLength="10"
+                  maxLength="20"
+                  inputMode="tel"
+                  autoComplete="tel"
                   required
                 />
               </div>
