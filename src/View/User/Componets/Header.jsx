@@ -83,6 +83,12 @@ const NAV_LINKS = [
 },
 
 {
+  to: "invest",
+  icon: <i className="bi bi-cash-coin"></i>,
+  label: "Invest",
+},
+
+{
   to: "withdraw",
   icon: <i className="bi bi-cash-stack"></i>,
   label: "Withdraw Coins",
